@@ -6,15 +6,10 @@ import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 
-/**
- * Generates the classes required for the AST.
- * Not used, replaced by record classes in {@code net.shushi93.craftinginterpreters.Expression}
- */
-@Deprecated
+/// Generates the classes required for the AST.
 public class GenerateAST {
-    /**
-     * @param args output directory
-     */
+    /// @param args the fully qualified name of the output directory, only one argument is accepted
+    @Deprecated
     static void main(String[] args) throws IOException {
         if (args.length != 1) {
             System.err.println("Usage: generate_ast <output directory>");
@@ -36,7 +31,7 @@ public class GenerateAST {
      *
      * @param outputDir The directory to output the generated classes to.
      * @param baseName  The name of the class and file that holds the AST classes.
-     * @param types     The types of AST classes to generate.
+     * @param types     The AST classes to generate, containing the type name and their fields.
      */
     private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
         String path = outputDir + "/" + baseName + ".java";
@@ -48,6 +43,7 @@ public class GenerateAST {
         writer.println();
         writer.println("abstract class " + baseName + " {");
 
+        // each AST class to write
         for (String type : types) {
             String className = type.split(":")[0].trim();
             String fields = type.split(":")[1].trim();
@@ -71,5 +67,20 @@ public class GenerateAST {
 
         // Constructor
         writer.println("    " + className + "(" + fieldList + ") {");
+
+        // Store parameters in fields
+        String[] fields = fieldList.split(", ");
+        for (String field : fields) {
+            String name = field.split(" ")[1];
+            writer.println("      this." + name + " = " + name + ";");
+        }
+        writer.println("    }");
+
+        // Fields
+        for (String field : fields) {
+            writer.println("    final " + field + ";");
+        }
+
+        writer.println("  }");
     }
 }
