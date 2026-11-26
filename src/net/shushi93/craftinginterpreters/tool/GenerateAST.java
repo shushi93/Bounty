@@ -1,0 +1,75 @@
+package net.shushi93.craftinginterpreters.tool;
+
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Generates the classes required for the AST.
+ * Not used, replaced by record classes in {@code net.shushi93.craftinginterpreters.Expression}
+ */
+@Deprecated
+public class GenerateAST {
+    /**
+     * @param args output directory
+     */
+    static void main(String[] args) throws IOException {
+        if (args.length != 1) {
+            System.err.println("Usage: generate_ast <output directory>");
+            System.exit(64);
+        }
+
+        String outputDir = args[0];
+
+        defineAst(outputDir, "Expression", Arrays.asList(
+                "Binary : Expression left, Expression right, Token operator",
+                "Grouping : Expression expression",
+                "Literal : Object value",
+                "Unary : Expression right, Token operator"
+        ));
+    }
+
+    /**
+     * Defines the AST classes for the given base name and types.
+     *
+     * @param outputDir The directory to output the generated classes to.
+     * @param baseName  The name of the class and file that holds the AST classes.
+     * @param types     The types of AST classes to generate.
+     */
+    private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
+        String path = outputDir + "/" + baseName + ".java";
+        var writer = new PrintWriter(path, StandardCharsets.UTF_8);
+
+        writer.println("package com.craftinginterpreters.lox;");
+        writer.println();
+        writer.println("import java.util.List;");
+        writer.println();
+        writer.println("abstract class " + baseName + " {");
+
+        for (String type : types) {
+            String className = type.split(":")[0].trim();
+            String fields = type.split(":")[1].trim();
+
+            defineType(writer, baseName, className, fields);
+        }
+
+        writer.println("}");
+        writer.close();
+    }
+
+    /**
+     * Writes each class of the AST to the base class.
+     *
+     * @param writer    The writer of the file to write to.
+     * @param baseName  The name of the base class.
+     * @param className The name of the type to write.
+     */
+    private static void defineType(PrintWriter writer, String baseName, String className, String fieldList) {
+        writer.println("  static class " + className + " extends " + baseName + " {");
+
+        // Constructor
+        writer.println("    " + className + "(" + fieldList + ") {");
+    }
+}
