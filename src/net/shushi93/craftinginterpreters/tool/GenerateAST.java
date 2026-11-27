@@ -32,6 +32,8 @@ public class GenerateAST {
      * @param outputDir The directory to output the generated classes to.
      * @param baseName  The name of the class and file that holds the AST classes.
      * @param types     The AST classes to generate, containing the type name and their fields.
+     * @see #defineVisitor(PrintWriter, String, List)
+     * @see #defineType(PrintWriter, String, String, String)
      */
     private static void defineAst(String outputDir, String baseName, List<String> types) throws IOException {
         String path = outputDir + "/" + baseName + ".java";
@@ -43,7 +45,9 @@ public class GenerateAST {
         writer.println();
         writer.println("abstract class " + baseName + " {");
 
-        // each AST class to write
+        defineVisitor(writer, baseName, types);
+
+        // The AST classes.
         for (String type : types) {
             String className = type.split(":")[0].trim();
             String fields = type.split(":")[1].trim();
@@ -51,8 +55,29 @@ public class GenerateAST {
             defineType(writer, baseName, className, fields);
         }
 
+        writer.println();
+        writer.println("  abstract <R> R accept(Visitor<R> visitor);"); //declares abstract accept method for the visitor pattern
+
         writer.println("}");
         writer.close();
+    }
+
+    /**
+     * Visitor to allow for double dispatch on the AST nodes. <br>
+     * Iterates through all subclasses of the base class and generates a visit method for each one. <br>
+     *
+     * @see #defineAst(String, String, List)
+     * @see #defineType(PrintWriter, String, String, String)
+     */
+    private static void defineVisitor(PrintWriter writer, String baseName, List<String> types) {
+        writer.println("  interface Visitor<R> {");
+
+        for (String type : types) {
+            String typeName = type.split(":")[0].trim();
+            writer.println("    R visit" + typeName + baseName + "(" + typeName + " " + baseName.toLowerCase() + ");");
+        }
+
+        writer.println("  }");
     }
 
     /**
@@ -61,6 +86,8 @@ public class GenerateAST {
      * @param writer    The writer of the file to write to.
      * @param baseName  The name of the base class.
      * @param className The name of the type to write.
+     * @see #defineAst(String, String, List)
+     * @see #defineVisitor(PrintWriter, String, List)
      */
     private static void defineType(PrintWriter writer, String baseName, String className, String fieldList) {
         writer.println("  static class " + className + " extends " + baseName + " {");
@@ -74,6 +101,12 @@ public class GenerateAST {
             String name = field.split(" ")[1];
             writer.println("      this." + name + " = " + name + ";");
         }
+        writer.println("    }");
+
+        writer.println();
+        writer.println("    @Override");
+        writer.println("    <R> R accept(Visitor<R> visitor) {"); // Overriden accept method for the visitor pattern
+        writer.println("      return visitor.visit" + className + baseName + "(this);");
         writer.println("    }");
 
         // Fields
