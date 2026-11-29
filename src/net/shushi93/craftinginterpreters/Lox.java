@@ -8,8 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.List;
 
+import static net.shushi93.craftinginterpreters.TokenType.EOF;
+
 public class Lox {
     static boolean hadError = false;
+    static boolean debug = false;
 
     /**
      * jlox command accepts a single argument, throwing an error if more than one is provided. <br>
@@ -19,11 +22,27 @@ public class Lox {
      * @param args The file to run, runs REPL if empty.
      */
     static void main(String[] args) throws IOException {
-        if (args.length > 1) { //Checks if too many arguments are provided.
-            System.out.println("Usage: jlox [script]");
+        if (args.length > 2) { //Checks if too many arguments are provided.
+            System.out.println("Usage: jlox [script] [debug]");
             System.exit(64);
+        } else if (args.length == 2) {
+            if (args[0].equals("-d")) {
+                debug = true;
+                runFile(args[1]);
+            } else if (args[1].equals("-d")) {
+                debug = true;
+                runFile(args[0]);
+            } else {
+                System.out.println("Usage: jlox [script] [debug]");
+                System.exit(64);
+            }
         } else if (args.length == 1) { //Compiles and runs the provided file
-            runFile(args[0]);
+            if (args[0].equals("-d")) {
+                debug = true;
+                runPrompt();
+            } else {
+                runFile(args[0]);
+            }
         } else { //runs REPL
             runPrompt();
         }
@@ -67,12 +86,22 @@ public class Lox {
         Scanner scanner = new Scanner(src); //Custom scanner, not java.util.Scanner
         List<Token> tokens = scanner.scanTokens();
 
-        for (Token token : tokens) {
-            System.out.println(token);
+        Parser parser = new Parser(tokens);
+        Expression e = parser.parse();
+
+        if (debug) {
+            for (Token t : tokens) {
+                System.out.println(t);
+            }
         }
+
+        if (hadError) return;
+
+        System.out.println(new ASTPrinter().print(e));
     }
 
-    /// @see #error(int, String)
+    /// @see #report(int, String, String)
+    /// @see #error(Token, String)
     static void error(int line, String message) {
         report(line, "", message);
     }
@@ -85,7 +114,21 @@ public class Lox {
      * @param where Error location
      */
     private static void report(int line, String where, String message) {
-        System.err.printf("[line %d] Error %s: %s", line, where, message);
+        System.err.printf("[line %d] Error %s: %s \n", line, where, message);
         hadError = true;
+    }
+
+    /**
+     * Reports token as well as line information
+     *
+     * @see #error(int, String)
+     * @see #report(int, String, String)
+     */
+    static void error(Token t, String m) {
+        if (t.type() == EOF) {
+            report(t.line(), "at end", m);
+        } else {
+            report(t.line(), "at '" + t.lexeme() + "'", m);
+        }
     }
 }
