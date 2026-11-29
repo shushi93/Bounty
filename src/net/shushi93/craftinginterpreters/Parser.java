@@ -1,0 +1,215 @@
+package net.shushi93.craftinginterpreters;
+
+import java.util.List;
+
+import static net.shushi93.craftinginterpreters.TokenType.*;
+
+/**
+ * Grammar used:
+ * <blockquote>
+ * expression     → equality ; <br>
+ * equality       → comparison ( ( "!=" | "==" ) comparison )* ; <br>
+ * comparison     → term ( ( ">" | ">=" | "<" | "<=" ) term )* ; <br>
+ * term           → factor ( ( "-" | "+" ) factor )* ; <br>
+ * factor         → unary ( ( "/" | "*" ) unary )* ; <br>
+ * unary          → ( "!" | "-" ) unary | primary ; <br>
+ * primary        → NUMBER | STRING | "true" | "false" | "nil" | "(" expression ")" ; <br>
+ * </blockquote>
+ */
+class Parser {
+    private final List<Token> tokens;
+    /// Index of the **next** token to be parsed.
+    private int current = 0;
+
+    Parser(List<Token> tokens) {
+        this.tokens = tokens;
+    }
+
+    /// starts the parser
+    Expression parse() {
+        try {
+            return expression();
+        } catch (ParseError e) {
+            return null;
+        }
+    }
+
+    /// First rule in grammar, expands only to equality
+    private Expression expression() {
+        return equality();
+    }
+
+    // TODO Add support for comma & ternary expressions (Challenge 6.1 & 6.2)
+
+    private Expression equality() {
+        Expression e = comparison(); // matches first comparison nonterminal
+
+        while (match(BANG_EQUAL, EQUAL_EQUAL)) {
+            Token operator = previous();
+            Expression right = comparison();
+            e = new Expression.Binary(e, right, operator);
+        }
+
+        return e;
+    }
+
+    private Expression comparison() {
+        Expression e = term();
+
+        while (match(GREATER, GREATER_EQUAL, LESS, LESS_EQUAL)) {
+            Token operator = previous();
+            Expression right = term();
+            e = new Expression.Binary(e, right, operator);
+        }
+
+        return e;
+    }
+
+    /// +/-
+    private Expression term() {
+        Expression e = factor();
+
+        while (match(MINUS, PLUS)) {
+            Token operator = previous();
+            Expression right = factor();
+            e = new Expression.Binary(e, right, operator);
+        }
+
+        return e;
+    }
+
+    /// × or ÷
+    private Expression factor() {
+        Expression e = unary();
+
+        while (match(SLASH, STAR)) {
+            Token operator = previous();
+            Expression right = unary();
+            e = new Expression.Binary(e, right, operator);
+        }
+
+        return e;
+    }
+
+    private Expression unary() {
+        if (match(BANG, MINUS)) {
+            Token operator = previous();
+            Expression right = unary();
+            return new Expression.Unary(operator, right);
+        }
+
+        return primary();
+    }
+
+    private Expression primary() {
+        if (match(FALSE)) return new Expression.Literal(false);
+        if (match(TRUE)) return new Expression.Literal(true);
+        if (match(NIL)) return new Expression.Literal(null);
+
+        if (match(NUMBER, STRING)) {
+            return new Expression.Literal(previous().literal());
+        }
+
+        if (match(LEFT_PAREN)) {
+            Expression e = expression();
+            consume(RIGHT_PAREN, "Expect ')' after expression.");
+            return new Expression.Grouping(e);
+        }
+
+        throw error(peek(), "Expect expression");
+
+        //todo Add error productions to handle each binary operator appearing without a left-hand operand. (Challenge 6.3)
+    }
+
+    /**
+     * Checks if current token has any given types.
+     * Consumes token if true.
+     *
+     * @param types vararg of {@link TokenType} to check the current token against.
+     */
+    private boolean match(TokenType... types) {
+        for (TokenType type : types) {
+            if (check(type)) {
+                advance();
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Similar to match, except this method throws an error if the token is not of the given type.
+     *
+     * @param t The token type to check against
+     * @param m The error message to throw if the token is not of the given type
+     */
+    private Token consume(TokenType t, String m) {
+        if (check(t)) return advance();
+
+        throw error(peek(), m);
+    }
+
+    /// Checks current token type against given type. Never consumes token.
+    private boolean check(TokenType t) {
+        if (isAtEnd()) return false;
+        return peek().type() == t;
+    }
+
+    /// Consumes and returns current token, and advances current index
+    private Token advance() {
+        if (!isAtEnd()) current++;
+        return previous();
+    }
+
+    /// Checks if the current token is {@link TokenType#EOF}, indicating that the end of the token stream has been
+    /// reached.
+    private boolean isAtEnd() {
+        return peek().type() == EOF;
+    }
+
+    /**
+     * Returns token at index {@link current}, without consuming it. <br>
+     * This refers to the token yet to be consumed.
+     */
+    private Token peek() {
+        return tokens.get(current);
+    }
+
+    /**
+     * Returns token at index {@link current} - 1, without consuming it. <br>
+     * This refers to the most recently consumed token.
+     */
+    private Token previous() {
+        return tokens.get(current - 1);
+    }
+
+    private ParseError error(Token token, String message) {
+        Lox.error(token, message);
+        return new ParseError();
+    }
+
+    /// Allows the parser to recover from an error and prevent cascading errors.
+    private void synchronize() {
+        advance();
+
+        while (!isAtEnd()) {
+            if (previous().type() == SEMICOLON) return;
+
+            switch (peek().type()) {
+                case CLASS:
+                case FUN:
+                case VAR:
+                case FOR:
+                case IF:
+                case WHILE:
+                case PRINT:
+                case RETURN:
+                    return;
+            }
+
+            advance();
+        }
+    }
+
+    private static class ParseError extends RuntimeException {}
+}
