@@ -22,28 +22,27 @@ public class Lox {
      * @param args The file to run, runs REPL if empty.
      */
     static void main(String[] args) throws IOException {
-        if (args.length > 2) { //Checks if too many arguments are provided.
-            System.out.println("Usage: jlox [script] [debug]");
+        String fileName = null;
+        if (args.length > 2) {
+            System.err.println("Usage: jlox [script] [debug]");
             System.exit(64);
-        } else if (args.length == 2) {
-            if (args[0].equals("-d")) {
+        }
+
+        for (String arg : args) {
+            if (arg.equals("-d")) {
                 debug = true;
-                runFile(args[1]);
-            } else if (args[1].equals("-d")) {
-                debug = true;
-                runFile(args[0]);
             } else {
-                System.out.println("Usage: jlox [script] [debug]");
-                System.exit(64);
+                if (fileName != null) {
+                    System.err.println("Usage: jlox [script] [debug]");
+                    System.exit(64);
+                }
+                fileName = arg;
             }
-        } else if (args.length == 1) { //Compiles and runs the provided file
-            if (args[0].equals("-d")) {
-                debug = true;
-                runPrompt();
-            } else {
-                runFile(args[0]);
-            }
-        } else { //runs REPL
+        }
+
+        if (fileName != null) {
+            runFile(fileName);
+        } else {
             runPrompt();
         }
     }
