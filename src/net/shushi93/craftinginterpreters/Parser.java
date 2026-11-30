@@ -65,6 +65,8 @@ class Parser {
         return e;
     }
 
+    //TODO bitwise operators? Design Note 6
+
     /// +/-
     private Expression term() {
         Expression e = factor();

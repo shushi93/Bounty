@@ -52,7 +52,6 @@ class Scanner {
 
         tokens.add(new Token(EOF, "", null, line)); //adds EOF token after scanner runs out of characters
         return tokens;
-        //TODO Add support to Lox’s scanner for C-style /* ... */ block comments. Make sure to handle newlines in them. Consider allowing them to nest. Is adding support for nesting more work than you expected? Why?
     }
 
     /**
@@ -116,7 +115,30 @@ class Scanner {
             case '/':
                 if (match('/')) {
                     // A comment goes until the end of the line.
-                    while (peek() != '\n' && !isAtEnd()) advance();
+                    while (peek() != '\n' && !isAtEnd()) {
+                        advance();
+                    }
+                } else if (match('*')) { /* Multi-line comment */
+                    //TODO Add support to Lox’s scanner for C-style /* ... */ block comments. Make sure to handle newlines in them. Consider allowing them to nest. Is adding support for nesting more work than you expected? Why?
+                    while (true) {
+
+                        while (peek() != '*' && !isAtEnd()) {
+                            advance();
+                        }
+
+                        if (isAtEnd()) {
+                            Lox.error(line, "Cannot find end of comment");
+                            break;
+                        } else {
+                            advance(); // consume '*'
+                        }
+
+                        if (!match('/') && !isAtEnd()) {
+                            advance(); // if there is no '/' after '*', then comment hasn't ended yet.
+                        } else {
+                            break;
+                        }
+                    }
                 } else {
                     addToken(SLASH);
                 }
