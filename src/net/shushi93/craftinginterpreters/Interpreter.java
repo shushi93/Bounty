@@ -98,7 +98,27 @@ class Interpreter implements Expression.Visitor<Object> {
         if (object == null) return false;
         if (object instanceof Boolean) return (boolean) object;
         return true;
-        // TODO more comprehensive truthiness evaluation for other types
+    }
+
+    /**
+     * 0 is false, 1 is true <br>
+     * null is false <br>
+     * An empty array or string is false <br>
+     * Everything else is true
+     *
+     * @param object The object to check for truthiness
+     */
+    @SuppressWarnings("unused")
+    private boolean isTruthyPlus(Object object) {
+        return switch (object) {
+            case null -> false;
+            case Boolean _ -> (boolean) object;
+            case Double _ -> (double) object != 0;
+            case String s -> !s.isEmpty();
+            case Object[] objects -> objects.length != 0;
+            default -> true;
+        };
+
     }
 
     /// @return Equality of two {@code @Nullable} objects
