@@ -2,6 +2,31 @@ package net.shushi93.craftinginterpreters;
 
 class Interpreter implements Expression.Visitor<Object> {
 
+    /// Interprets the expression and prints the result to the console
+    void interpret(Expression e) {
+        try {
+            Object value = evaluate(e);
+            System.out.println(stringify(value));
+        } catch (RuntimeError ex) {
+            Lox.runtimeError(ex);
+        }
+    }
+
+    /// Converts the runtime value into a string representation
+    private String stringify(Object o) {
+        if (o == null) return "nil";
+
+        if (o instanceof Double) {
+            String text = o.toString();
+            if (text.endsWith(".0")) {
+                text = text.substring(0, text.length() - 2);
+            }
+            return text;
+        }
+
+        return o.toString();
+    }
+
     /// Evaluates and returns the result of a binary expression
     @Override
     public Object visitBinaryExpression(Expression.Binary expression) {
@@ -9,12 +34,14 @@ class Interpreter implements Expression.Visitor<Object> {
         Object right = evaluate(expression.right);
 
         return switch (expression.operator.type()) {
+            //TODO allow operators on mixed types
             case MINUS -> {
                 checkNumberOperands(expression.operator, left, right);
                 yield (double) left - (double) right;
             }
             case SLASH -> {
                 checkNumberOperands(expression.operator, left, right);
+                // TODO ZeroDivisionError
                 yield (double) left / (double) right;
             }
             case STAR -> {
@@ -29,6 +56,8 @@ class Interpreter implements Expression.Visitor<Object> {
                 if (left instanceof String && right instanceof String) {
                     yield left + (String) right;
                 }
+
+                //TODO allow mixed type addition
 
                 throw new RuntimeError("Operands must be two numbers or two strings.", expression.operator);
             }

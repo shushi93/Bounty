@@ -11,8 +11,10 @@ import java.util.List;
 import static net.shushi93.craftinginterpreters.TokenType.EOF;
 
 public class Lox {
+    private static final Interpreter interpreter = new Interpreter();
     static boolean hadError = false;
     static boolean debug = false;
+    static boolean hadRuntimeError = false;
 
     /**
      * jlox command accepts a single argument, throwing an error if more than one is provided. <br>
@@ -55,7 +57,10 @@ public class Lox {
     private static void runFile(String fileName) throws IOException {
         byte[] bytes = Files.readAllBytes(Paths.get(fileName));
         run(new String(bytes, Charset.defaultCharset()));
+
+        // Indicate and error with an exit code
         if (hadError) System.exit(65);
+        if (hadRuntimeError) System.exit(70);
     }
 
     /**
@@ -92,11 +97,13 @@ public class Lox {
             for (Token t : tokens) {
                 System.out.println(t);
             }
+
+            System.out.println(new ASTPrinter().print(e));
         }
 
         if (hadError) return;
 
-        System.out.println(new ASTPrinter().print(e));
+        interpreter.interpret(e);
     }
 
     /// @see #report(int, String, String)
@@ -129,5 +136,15 @@ public class Lox {
         } else {
             report(t.line(), "at '" + t.lexeme() + "'", m);
         }
+    }
+
+    /// Indicate to the user that a runtime error occuredd
+    static void runtimeError(RuntimeError e) {
+        System.err.println(
+                e.getMessage() + "[\n" +
+                        "line" + e.token.line() + "]"
+        );
+
+        hadRuntimeError = true;
     }
 }
