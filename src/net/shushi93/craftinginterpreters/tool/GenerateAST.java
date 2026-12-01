@@ -18,11 +18,18 @@ public class GenerateAST {
 
         String outputDir = args[0];
 
+        /*
         defineAst(outputDir, "Expression", Arrays.asList(
                 "Binary : Expression left, Expression right, Token operator",
                 "Grouping : Expression expression",
                 "Literal : Object value",
                 "Unary : Expression right, Token operator"
+        ));
+        */
+
+        defineAst(outputDir, "Statement", Arrays.asList(
+                "Expression : Expression expression",
+                "Print : Expression expression"
         ));
     }
 
