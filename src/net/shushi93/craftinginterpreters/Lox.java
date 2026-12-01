@@ -74,7 +74,7 @@ public class Lox {
         while (true) {
             System.out.print(">> ");
             String line = reader.readLine();
-            if (line == null) break; //ends REPL
+            if (line == null || line.equals("exit")) break; //ends REPL
             run(line);
             hadError = false; // reset flag so REPL doesn't terminate on error
         }
