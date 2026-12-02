@@ -4,21 +4,21 @@ abstract class Statement {
     abstract <R> R accept(Visitor<R> visitor);
 
     interface Visitor<R> {
-        R visitExpressionStatement(Expression statement);
+        R visitExprStatement(Expr statement);
 
         R visitPrintStatement(Print statement);
     }
 
-    static class Expression extends Statement {
+    static class Expr extends Statement {
         final Expression expression;
 
-        Expression(Expression expression) {
+        Expr(Expression expression) {
             this.expression = expression;
         }
 
         @Override
         <R> R accept(Visitor<R> visitor) {
-            return visitor.visitExpressionStatement(this);
+            return visitor.visitExprStatement(this);
         }
     }
 

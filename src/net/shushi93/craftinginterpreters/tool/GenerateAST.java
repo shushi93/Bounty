@@ -28,7 +28,7 @@ public class GenerateAST {
         */
 
         defineAst(outputDir, "Statement", Arrays.asList(
-                "Expression : Expression expression",
+                "Expr : Expression expression",
                 "Print : Expression expression"
         ));
     }
