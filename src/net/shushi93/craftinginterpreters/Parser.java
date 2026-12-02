@@ -1,5 +1,6 @@
 package net.shushi93.craftinginterpreters;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static net.shushi93.craftinginterpreters.TokenType.*;
@@ -26,12 +27,32 @@ class Parser {
     }
 
     /// starts the parser
-    Expression parse() {
-        try {
-            return expression();
-        } catch (ParseError e) {
-            return null;
+    List<Statement> parse() {
+        List<Statement> statements = new ArrayList<>();
+        while (!isAtEnd()) {
+            statements.add(statement());
         }
+
+        return statements;
+    }
+
+    /// Passes logic to correctr function to handle statement
+    private Statement statement() {
+        if (match(PRINT)) return printStatement();
+
+        return expressionStatement();
+    }
+
+    private Statement expressionStatement() {
+        Expression e = expression();
+        consume(SEMICOLON, "Expect ';' after expression.");
+        return new Statement.Expr(e);
+    }
+
+    private Statement printStatement() {
+        Expression value = expression();
+        consume(SEMICOLON, "Expect ';' after value.");
+        return new Statement.Print(value);
     }
 
     /// First rule in grammar, expands only to equality
@@ -97,7 +118,7 @@ class Parser {
         if (match(BANG, MINUS)) {
             Token operator = previous();
             Expression right = unary();
-            return new Expression.Unary(operator, right);
+            return new Expression.Unary(right, operator);
         }
 
         return primary();

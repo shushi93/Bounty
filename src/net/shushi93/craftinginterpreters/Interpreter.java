@@ -1,15 +1,22 @@
 package net.shushi93.craftinginterpreters;
 
-class Interpreter implements Expression.Visitor<Object> {
+import java.util.List;
+
+class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
 
     /// Interprets the expression and prints the result to the console
-    void interpret(Expression e) {
+    void interpret(List<Statement> statements) {
         try {
-            Object value = evaluate(e);
-            System.out.println(stringify(value));
+            for (Statement statement : statements) {
+                execute(statement);
+            }
         } catch (RuntimeError ex) {
             Lox.runtimeError(ex);
         }
+    }
+
+    private void execute(Statement s) {
+        s.accept(this);
     }
 
     /// Converts the runtime value into a string representation
@@ -110,6 +117,11 @@ class Interpreter implements Expression.Visitor<Object> {
 
     }
 
+    @Override
+    public Object visitVariableExpression(Expression.Variable expression) {
+        return null;
+    }
+
     /// Checks if a unary operand is of type {@link Double}
     private void checkNumberOperand(Token operator, Object operand) {
         if (operand instanceof Double) return;
@@ -160,5 +172,23 @@ class Interpreter implements Expression.Visitor<Object> {
 
     private Object evaluate(Expression e) {
         return e.accept(this);
+    }
+
+    @Override
+    public Void visitExprStatement(Statement.Expr statement) {
+        evaluate(statement.expression);
+        return null;
+    }
+
+    @Override
+    public Void visitPrintStatement(Statement.Print statement) {
+        Object value = evaluate(statement.expression);
+        System.out.println(stringify(value));
+        return null;
+    }
+
+    @Override
+    public Void visitVarStatement(Statement.Var statement) {
+        return null;
     }
 }

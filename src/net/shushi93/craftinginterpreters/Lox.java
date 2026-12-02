@@ -75,7 +75,10 @@ public class Lox {
             System.out.print(">> ");
             String line = reader.readLine();
             if (line == null || line.equals("exit")) break; //ends REPL
-            run(line);
+            try {
+                run(line);
+            } catch (Exception _) {
+            }
             hadError = false; // reset flag so REPL doesn't terminate on error
         }
     }
@@ -91,19 +94,19 @@ public class Lox {
         List<Token> tokens = scanner.scanTokens();
 
         Parser parser = new Parser(tokens);
-        Expression e = parser.parse();
+        List<Statement> statements = parser.parse();
 
         if (debug) {
             for (Token t : tokens) {
                 System.out.println(t);
             }
 
-            System.out.println(new ASTPrinter().print(e));
+            System.out.println(new ASTPrinter().print(statements));
         }
 
         if (hadError) return;
 
-        interpreter.interpret(e);
+        interpreter.interpret(statements);
     }
 
     /// @see #report(int, String, String)
