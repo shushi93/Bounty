@@ -7,6 +7,8 @@ abstract class Statement {
         R visitExprStatement(Expr statement);
 
         R visitPrintStatement(Print statement);
+
+        R visitVarStatement(Var statement);
     }
 
     static class Expr extends Statement {
@@ -32,6 +34,21 @@ abstract class Statement {
         @Override
         <R> R accept(Visitor<R> visitor) {
             return visitor.visitPrintStatement(this);
+        }
+    }
+
+    static class Var extends Statement {
+        final Token name;
+        final Expression initializer;
+
+        Var(Token name, Expression initializer) {
+            this.name = name;
+            this.initializer = initializer;
+        }
+
+        @Override
+        <R> R accept(Visitor<R> visitor) {
+            return visitor.visitVarStatement(this);
         }
     }
 }

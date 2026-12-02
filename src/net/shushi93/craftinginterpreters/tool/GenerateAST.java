@@ -18,18 +18,19 @@ public class GenerateAST {
 
         String outputDir = args[0];
 
-        /*
+
         defineAst(outputDir, "Expression", Arrays.asList(
                 "Binary : Expression left, Expression right, Token operator",
                 "Grouping : Expression expression",
                 "Literal : Object value",
-                "Unary : Expression right, Token operator"
+                "Unary : Expression right, Token operator",
+                "Variable : Token name"
         ));
-        */
 
         defineAst(outputDir, "Statement", Arrays.asList(
                 "Expr : Expression expression",
-                "Print : Expression expression"
+                "Print : Expression expression",
+                "Var : Token name, Expression initializer"
         ));
     }
 
@@ -46,7 +47,7 @@ public class GenerateAST {
         String path = outputDir + "/" + baseName + ".java";
         var writer = new PrintWriter(path, StandardCharsets.UTF_8);
 
-        writer.println("package com.craftinginterpreters.lox;");
+        writer.println("package net.shushi93.craftinginterpreters;");
         writer.println();
         writer.println("import java.util.List;");
         writer.println();
