@@ -1,5 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
+/// AST Expressions, for example, arithmetic expressions
+/// > Not to be confused with {@link Statement.Expr}
 abstract class Expression {
     abstract <R> R accept(Visitor<R> visitor);
 
