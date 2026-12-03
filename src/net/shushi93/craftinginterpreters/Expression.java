@@ -1,87 +1,90 @@
 package net.shushi93.craftinginterpreters;
 
+import java.util.List;
+
 abstract class Expression {
-    abstract <R> R accept(Visitor<R> visitor);
-
-    interface Visitor<R> {
-        R visitBinaryExpression(Binary expression);
-
-        R visitGroupingExpression(Grouping expression);
-
-        R visitLiteralExpression(Literal expression);
-
-        R visitUnaryExpression(Unary expression);
-
-        R visitVariableExpression(Variable expression);
+  interface Visitor<R> {
+    R visitAssignExpression(Assign expression);
+    R visitBinaryExpression(Binary expression);
+    R visitGroupingExpression(Grouping expression);
+    R visitLiteralExpression(Literal expression);
+    R visitUnaryExpression(Unary expression);
+    R visitVariableExpression(Variable expression);
+  }
+  static class Assign extends Expression {
+    Assign(Token name, Expression value) {
+      this.name = name;
+      this.value = value;
     }
 
-    static class Binary extends Expression {
-        final Expression left;
-        final Expression right;
-        final Token operator;
-        Binary(Expression left, Expression right, Token operator) {
-            this.left = left;
-            this.right = right;
-            this.operator = operator;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitBinaryExpression(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitAssignExpression(this);
+    }
+    final Token name;
+    final Expression value;
+  }
+  static class Binary extends Expression {
+    Binary(Expression left, Expression right, Token operator) {
+      this.left = left;
+      this.right = right;
+      this.operator = operator;
     }
 
-    static class Grouping extends Expression {
-        final Expression expression;
-
-        Grouping(Expression expression) {
-            this.expression = expression;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitGroupingExpression(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBinaryExpression(this);
+    }
+    final Expression left;
+    final Expression right;
+    final Token operator;
+  }
+  static class Grouping extends Expression {
+    Grouping(Expression expression) {
+      this.expression = expression;
     }
 
-    static class Literal extends Expression {
-        final Object value;
-
-        Literal(Object value) {
-            this.value = value;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitLiteralExpression(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitGroupingExpression(this);
+    }
+    final Expression expression;
+  }
+  static class Literal extends Expression {
+    Literal(Object value) {
+      this.value = value;
     }
 
-    static class Unary extends Expression {
-        final Expression right;
-        final Token operator;
-
-        Unary(Expression right, Token operator) {
-            this.right = right;
-            this.operator = operator;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitUnaryExpression(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitLiteralExpression(this);
+    }
+    final Object value;
+  }
+  static class Unary extends Expression {
+    Unary(Expression right, Token operator) {
+      this.right = right;
+      this.operator = operator;
     }
 
-    static class Variable extends Expression {
-        final Token name;
-
-        Variable(Token name) {
-            this.name = name;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitVariableExpression(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitUnaryExpression(this);
     }
+    final Expression right;
+    final Token operator;
+  }
+  static class Variable extends Expression {
+    Variable(Token name) {
+      this.name = name;
+    }
+
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitVariableExpression(this);
+    }
+    final Token name;
+  }
+
+  abstract <R> R accept(Visitor<R> visitor);
 }

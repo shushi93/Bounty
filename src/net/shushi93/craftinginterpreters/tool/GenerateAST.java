@@ -20,6 +20,7 @@ public class GenerateAST {
 
 
         defineAst(outputDir, "Expression", Arrays.asList(
+                "Assign : Token name, Expression value",
                 "Binary : Expression left, Expression right, Token operator",
                 "Grouping : Expression expression",
                 "Literal : Object value",

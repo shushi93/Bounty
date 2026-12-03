@@ -35,6 +35,11 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         return o.toString();
     }
 
+    @Override
+    public Object visitAssignExpression(Expression.Assign expression) {
+        return null;
+    }
+
     /// Evaluates and returns the result of a binary expression
     @Override
     public Object visitBinaryExpression(Expression.Binary expression) {
