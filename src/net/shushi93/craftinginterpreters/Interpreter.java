@@ -3,6 +3,7 @@ package net.shushi93.craftinginterpreters;
 import java.util.List;
 
 class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
+    private final Environment environment = new Environment();
 
     /// Interprets the expression and prints the result to the console
     void interpret(List<Statement> statements) {
@@ -117,9 +118,10 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     }
 
+    /// Gets the value of a variable from memory
     @Override
     public Object visitVariableExpression(Expression.Variable expression) {
-        return null;
+        return environment.get(expression.name);
     }
 
     /// Checks if a unary operand is of type {@link Double}
@@ -189,6 +191,12 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     @Override
     public Void visitVarStatement(Statement.Var statement) {
+        Object value = null;
+        if (statement.initializer != null) {
+            value = evaluate(statement.initializer);
+        }
+
+        environment.define(statement.name.lexeme(), value);
         return null;
     }
 }

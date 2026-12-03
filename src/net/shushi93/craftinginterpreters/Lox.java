@@ -73,6 +73,7 @@ public class Lox {
 
         while (true) {
             System.out.print(">> ");
+            System.out.flush();
             String line = reader.readLine();
             if (line == null || line.equals("exit")) break; //ends REPL
             try {

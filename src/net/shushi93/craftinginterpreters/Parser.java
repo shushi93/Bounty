@@ -30,13 +30,36 @@ class Parser {
     List<Statement> parse() {
         List<Statement> statements = new ArrayList<>();
         while (!isAtEnd()) {
-            statements.add(statement());
+            statements.add(declaration());
         }
 
         return statements;
     }
 
-    /// Passes logic to correctr function to handle statement
+    private Statement declaration() {
+        try {
+            if (match(VAR)) return varDeclaration();
+
+            return statement();
+        } catch (ParseError e) {
+            synchronize();
+            return null;
+        }
+    }
+
+    private Statement varDeclaration() {
+        Token name = consume(IDENTIFIER, "Expect variable name.");
+
+        Expression init = null;
+        if (match(EQUAL)) {
+            init = expression();
+        }
+
+        consume(SEMICOLON, "Expect ';' after variable declaration.");
+        return new Statement.Var(name, init);
+    }
+
+    /// Passes logic to correct function to handle statement
     private Statement statement() {
         if (match(PRINT)) return printStatement();
 
@@ -137,6 +160,10 @@ class Parser {
             Expression e = expression();
             consume(RIGHT_PAREN, "Expect ')' after expression.");
             return new Expression.Grouping(e);
+        }
+
+        if (match(IDENTIFIER)) {
+            return new Expression.Variable(previous());
         }
 
         throw error(peek(), "Expect expression");
