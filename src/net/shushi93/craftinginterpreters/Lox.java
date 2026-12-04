@@ -145,7 +145,7 @@ public class Lox {
     static void runtimeError(RuntimeError e) {
         System.err.println(
                 e.getMessage() + "\n"
-                        + "[line" + e.token.line() + "]"
+                        + "[line " + e.token.line() + "]"
         );
 
         hadRuntimeError = true;

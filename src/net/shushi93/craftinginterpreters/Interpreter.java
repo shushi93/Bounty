@@ -56,8 +56,10 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
             }
             case SLASH -> {
                 checkNumberOperands(expression.operator, left, right);
-                // TODO ZeroDivisionError
-                yield (double) left / (double) right;
+                var result = (double) left / (double) right;
+                if (result == Double.POSITIVE_INFINITY)
+                    throw new RuntimeError("Zero Division Error", expression.operator);
+                yield result;
             }
             case STAR -> {
                 checkNumberOperands(expression.operator, left, right);
