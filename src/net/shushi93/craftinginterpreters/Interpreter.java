@@ -198,7 +198,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     @Override
     public Void visitVarStatement(Statement.Var statement) {
-        Object value = null;
+        Object value = Environment.NULL.class;
         if (statement.initializer != null) {
             value = evaluate(statement.initializer);
         }
