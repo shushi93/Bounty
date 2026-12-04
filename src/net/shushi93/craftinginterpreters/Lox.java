@@ -73,7 +73,6 @@ public class Lox {
 
         while (true) {
             System.out.print(">> ");
-            System.out.flush();
             String line = reader.readLine();
             if (line == null || line.equals("exit")) break; //ends REPL
             try {
@@ -145,8 +144,8 @@ public class Lox {
     /// Indicate to the user that a runtime error occuredd
     static void runtimeError(RuntimeError e) {
         System.err.println(
-                e.getMessage() + "[\n" +
-                        "line" + e.token.line() + "]"
+                e.getMessage() + "\n"
+                        + "[line" + e.token.line() + "]"
         );
 
         hadRuntimeError = true;

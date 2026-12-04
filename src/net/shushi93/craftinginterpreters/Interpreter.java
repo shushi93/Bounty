@@ -3,7 +3,7 @@ package net.shushi93.craftinginterpreters;
 import java.util.List;
 
 class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
-    private final Environment environment = new Environment();
+    private Environment environment = new Environment();
 
     /// Interprets the expression and prints the result to the console
     void interpret(List<Statement> statements) {
@@ -37,7 +37,9 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     @Override
     public Object visitAssignExpression(Expression.Assign expression) {
-        return null;
+        Object value = evaluate(expression.value);
+        environment.assign(expression.name, value);
+        return value;
     }
 
     /// Evaluates and returns the result of a binary expression

@@ -80,7 +80,25 @@ class Parser {
 
     /// First rule in grammar, expands only to equality
     private Expression expression() {
-        return equality();
+        return assignment();
+    }
+
+    private Expression assignment() {
+        Expression e = equality();
+
+        if (match(EQUAL)) {
+            Token equals = previous();
+            Expression value = assignment();
+
+            if (e instanceof Expression.Variable) {
+                Token name = ((Expression.Variable) e).name;
+                return new Expression.Assign(name, value);
+            }
+
+            error(equals, "Invalid assignment target.");
+        }
+
+        return e;
     }
 
     // TODO Add support for comma & ternary expressions (Challenge 6.1 & 6.2)
