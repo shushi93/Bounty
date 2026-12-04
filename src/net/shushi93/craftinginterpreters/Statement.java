@@ -1,5 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
+import java.util.List;
+
 abstract class Statement {
     abstract <R> R accept(Visitor<R> visitor);
 
@@ -9,6 +11,8 @@ abstract class Statement {
         R visitPrintStatement(Print statement);
 
         R visitVarStatement(Var statement);
+
+        R visitBlockStatement(Block statement);
     }
 
     static class Expr extends Statement {
@@ -49,6 +53,19 @@ abstract class Statement {
         @Override
         <R> R accept(Visitor<R> visitor) {
             return visitor.visitVarStatement(this);
+        }
+    }
+
+    static class Block extends Statement {
+        final List<Statement> statements;
+
+        Block(List<Statement> statements) {
+            this.statements = statements;
+        }
+
+        @Override
+        <R> R accept(Visitor<R> visitor) {
+            return visitor.visitBlockStatement(this);
         }
     }
 }

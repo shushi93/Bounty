@@ -31,7 +31,8 @@ public class GenerateAST {
         defineAst(outputDir, "Statement", Arrays.asList(
                 "Expr : Expression expression",
                 "Print : Expression expression",
-                "Var : Token name, Expression initializer"
+                "Var : Token name, Expression initializer",
+                "Block : List<Statement> statements"
         ));
     }
 

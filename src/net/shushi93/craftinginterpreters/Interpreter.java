@@ -206,4 +206,24 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         environment.define(statement.name.lexeme(), value);
         return null;
     }
+
+    @Override
+    public Void visitBlockStatement(Statement.Block statement) {
+        executeBlock(statement.statements, new Environment(environment));
+        return null;
+    }
+
+    private void executeBlock(List<Statement> statements, Environment environment) {
+        Environment previous = this.environment;
+
+        try {
+            this.environment = environment;
+
+            for (Statement s : statements) {
+                execute(s);
+            }
+        } finally {
+            this.environment = previous;
+        }
+    }
 }
