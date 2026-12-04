@@ -119,29 +119,30 @@ class Scanner {
                         advance();
                     }
                 } else if (match('*')) { /* Multi-line comment */
-                    //TODO Add support to Lox’s scanner for C-style /* ... */ block comments. Make sure to handle newlines in them. Consider allowing them to nest. Is adding support for nesting more work than you expected? Why?
+                    int level = 1; // nesting level of comments
+                    char p; // previous character
+                    
                     while (true) {
 
-                        while (peek() != '*' && !isAtEnd()) {
+                        while (peek() != '*' && peek() != '/' && !isAtEnd()) {
+                            if (peek() == '\n') line++;
                             advance();
                         }
 
                         if (isAtEnd()) {
                             Lox.error(line, "Cannot find end of comment");
                             break;
-                        } else {
-                            advance(); // consume '*'
-                        }
+                        } else p = advance();
 
-                        if (!match('/') && !isAtEnd()) {
-                            advance(); // if there is no '/' after '*', then comment hasn't ended yet.
-                        } else {
-                            break;
-                        }
+                        if (p == '*' && match('/')) { // if there is a '/' after '*', then nesting level decreases by 1, and comment may end
+                            level--;
+                            if (level == 0) break; // end comment
+                        } else if (p == '/' && match('*')) level++; // nested comment
+//                        else advance();
                     }
-                } else {
-                    addToken(SLASH);
-                }
+                } else addToken(SLASH);
+
+                break;
             case ' ':
             case '\r':
             case '\t':
@@ -243,6 +244,7 @@ class Scanner {
 
         if (isAtEnd()) { //String did not close, as scanner reached the end of the lexeme but found no closing '"'
             Lox.error(line, "Unterminated string.");
+            return;
         }
 
         // The closing '"'
