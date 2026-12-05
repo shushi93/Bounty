@@ -62,9 +62,20 @@ class Parser {
     /// Passes logic to correct function to handle statement
     private Statement statement() {
         if (match(PRINT)) return printStatement();
+        if (match(WHILE)) return whileStatement();
         if (match(LEFT_BRACE)) return new Statement.Block(block());
         if (match(IF)) return ifStatement();
+
         return expressionStatement();
+    }
+
+    private Statement whileStatement() {
+        consume(LEFT_PAREN, "Expect '(' after 'while'.");
+        Expression condition = expression();
+        consume(RIGHT_PAREN, "Expect ')' after condition.");
+        Statement body = statement();
+        
+        return new Statement.While(condition, body);
     }
 
     private Statement ifStatement() {

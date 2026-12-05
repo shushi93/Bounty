@@ -34,7 +34,8 @@ public class GenerateAST {
                 "Print : Expression expression",
                 "Var : Token name, Expression initializer",
                 "Block : List<Statement> statements",
-                "If : Expression condition, Statement thenBranch, Statement elseBranch"
+                "If : Expression condition, Statement thenBranch, Statement elseBranch",
+                "While : Expression condition, Statement body"
         ));
     }
 
