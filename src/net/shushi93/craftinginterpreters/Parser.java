@@ -63,9 +63,22 @@ class Parser {
     private Statement statement() {
         if (match(PRINT)) return printStatement();
         if (match(LEFT_BRACE)) return new Statement.Block(block());
-
+        if (match(IF)) return ifStatement();
         return expressionStatement();
     }
+
+    private Statement ifStatement() {
+        consume(LEFT_PAREN, "Expect '(' after 'if'.");
+        Expression condition = expression();
+        consume(RIGHT_PAREN, "Expect ')' after if condition.");
+
+        Statement thenBranch = statement();
+        Statement elseBranch = null;
+        if (match(ELSE)) elseBranch = statement();
+
+        return new Statement.If(condition, thenBranch, elseBranch);
+    }
+
 
     private List<Statement> block() {
         List<Statement> statements = new ArrayList<>();
@@ -96,7 +109,7 @@ class Parser {
     }
 
     private Expression assignment() {
-        Expression e = equality();
+        Expression e = or();
 
         if (match(EQUAL)) {
             Token equals = previous();
@@ -110,6 +123,28 @@ class Parser {
             error(equals, "Invalid assignment target.");
         }
 
+        return e;
+    }
+
+    private Expression or() {
+        Expression e = and();
+
+        while (match(OR)) {
+            Token operator = previous();
+            Expression right = and();
+            e = new Expression.Logical(e, operator, right);
+        }
+        return e;
+    }
+
+    private Expression and() {
+        Expression e = equality();
+
+        while (match(AND)) {
+            Token operator = previous();
+            Expression right = equality();
+            e = new Expression.Logical(e, operator, right);
+        }
         return e;
     }
 

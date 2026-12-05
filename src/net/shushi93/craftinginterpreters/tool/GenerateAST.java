@@ -25,14 +25,16 @@ public class GenerateAST {
                 "Grouping : Expression expression",
                 "Literal : Object value",
                 "Unary : Expression right, Token operator",
-                "Variable : Token name"
+                "Variable : Token name",
+                "Logical : Expression left, Token operator, Expression right"
         ));
 
         defineAst(outputDir, "Statement", Arrays.asList(
                 "Expr : Expression expression",
                 "Print : Expression expression",
                 "Var : Token name, Expression initializer",
-                "Block : List<Statement> statements"
+                "Block : List<Statement> statements",
+                "If : Expression condition, Statement thenBranch, Statement elseBranch"
         ));
     }
 

@@ -74,8 +74,6 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
                     yield left + (String) right;
                 }
 
-                //TODO allow mixed type addition
-
                 throw new RuntimeError("Operands must be two numbers or two strings.", expression.operator);
             }
             case GREATER -> {
@@ -131,6 +129,16 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     @Override
     public Object visitVariableExpression(Expression.Variable expression) {
         return environment.get(expression.name);
+    }
+
+    @Override
+    public Object visitLogicalExpression(Expression.Logical expression) {
+        Object left = evaluate(expression.left);
+
+        if (expression.operator.type() == TokenType.OR) if (isTruthy(left)) return left; //short circuit on OR true
+        else if (!isTruthy(left)) return left;
+
+        return evaluate(expression.right);
     }
 
     /// Checks if a unary operand is of type {@link Double}
@@ -212,6 +220,16 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     @Override
     public Void visitBlockStatement(Statement.Block statement) {
         executeBlock(statement.statements, new Environment(environment));
+        return null;
+    }
+
+    @Override
+    public Void visitIfStatement(Statement.If statement) {
+        if (isTruthy(evaluate(statement.condition))) {
+            execute(statement.thenBranch);
+        } else if (statement.elseBranch != null) {
+            execute(statement.elseBranch);
+        }
         return null;
     }
 
