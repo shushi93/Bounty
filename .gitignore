@@ -55,3 +55,4 @@ dkms.conf
 *.dwo
 /out/
 /.idea/
+/src/net/shushi93/craftinginterpreters/code/
