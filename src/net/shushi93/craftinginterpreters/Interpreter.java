@@ -42,7 +42,31 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         return value;
     }
 
-    /// Evaluates and returns the result of a binary expression
+    /**
+     * Evaluates and returns the result of a binary expression.
+     * '-' & '+' allow mixed type operations.
+     * <p>
+     * '+':
+     * <blockquote>
+     * string + string = string concatenation <br>
+     * string + number = string concatenation <br>
+     * number + number = addition <br>
+     * </blockquote>
+     * <p>
+     * '-':
+     * <blockquote>
+     * string - string = removes first occurrence of substring from string. The string to be removed from is the left
+     * operand. <br>
+     * string - number = number, where the string is converted to the sum of its characters' ASCII values <br>
+     * number - number = subtraction <br>
+     * </blockquote>
+     * <p>
+     * '*':
+     * <blockquote>
+     * string * number = string repetition <br>
+     * number * number = multiplication
+     * </blockquote>
+     */
     @Override
     public Object visitBinaryExpression(Expression.Binary expression) {
         Object left = evaluate(expression.left);
@@ -51,8 +75,24 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         return switch (expression.operator.type()) {
             //TODO allow operators on mixed types
             case MINUS -> {
-                checkNumberOperands(expression.operator, left, right);
-                yield (double) left - (double) right;
+                if (left instanceof Double && right instanceof Double) yield (double) left - (double) right;
+
+                if (left instanceof String && right instanceof Double) {
+                    int sum = 0;
+                    for (char c : ((String) left).toCharArray()) sum += c;
+                    yield sum - (double) right;
+                }
+
+                if (left instanceof Double && right instanceof String) {
+                    int sum = 0;
+                    for (char c : ((String) right).toCharArray()) sum += c;
+                    yield sum - (double) left;
+                }
+
+                if (left instanceof String && right instanceof String)
+                    yield ((String) left).replaceFirst((String) right, "");
+
+                throw new RuntimeError("Operands must be two numbers, two strings or a number & string", expression.operator);
             }
             case SLASH -> {
                 checkNumberOperands(expression.operator, left, right);
@@ -62,19 +102,24 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
                 yield result;
             }
             case STAR -> {
-                checkNumberOperands(expression.operator, left, right);
-                yield (double) left * (double) right;
+                if (left instanceof Double && right instanceof Double) yield (double) left * (double) right;
+
+                if (left instanceof Double && right instanceof String) yield ((String) right).repeat((int) left);
+
+                if (left instanceof String && right instanceof Double) yield ((String) left).repeat((int) right);
+
+                throw new RuntimeError("Operands must be two numbers or a number & string", expression.operator);
             }
             case PLUS -> {
-                if (left instanceof Double && right instanceof Double) {
-                    yield (double) left + (double) right;
-                }
+                if (left instanceof Double && right instanceof Double) yield (double) left + (double) right;
 
-                if (left instanceof String && right instanceof String) {
-                    yield left + (String) right;
-                }
+                if (left instanceof String && right instanceof String) yield left + (String) right;
 
-                throw new RuntimeError("Operands must be two numbers or two strings.", expression.operator);
+                if (left instanceof String && right instanceof Double) yield left + stringify(right);
+
+                if (left instanceof Double && right instanceof String) yield stringify(left) + right;
+
+                throw new RuntimeError("Operands must be two numbers, two strings or a number & string", expression.operator);
             }
             case GREATER -> {
                 checkNumberOperands(expression.operator, left, right);
