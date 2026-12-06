@@ -1,6 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static net.shushi93.craftinginterpreters.TokenType.*;
@@ -61,12 +62,50 @@ class Parser {
 
     /// Passes logic to correct function to handle statement
     private Statement statement() {
+        if (match(FOR)) return forStatement();
+        if (match(IF)) return ifStatement();
         if (match(PRINT)) return printStatement();
         if (match(WHILE)) return whileStatement();
         if (match(LEFT_BRACE)) return new Statement.Block(block());
-        if (match(IF)) return ifStatement();
 
         return expressionStatement();
+    }
+
+    /// Desugars for into while loop.
+    private Statement forStatement() {
+        consume(LEFT_PAREN, "Expect '(' after 'for'.");
+
+        Statement init;
+        if (match(SEMICOLON)) init = null;
+        else if (match(VAR)) init = varDeclaration();
+        else init = expressionStatement();
+
+        Expression condition = null;
+        if (!check(SEMICOLON)) condition = expression();
+        consume(SEMICOLON, "Expect ';' after loop condition.");
+
+        Expression inc = null;
+        if (!check(RIGHT_PAREN)) inc = expression();
+        consume(RIGHT_PAREN, "Expect ')' after for clauses.");
+
+        Statement body = statement();
+
+        if (inc != null) {
+            body = new Statement.Block(
+                    Arrays.asList(
+                            body,
+                            new Statement.Expr(inc)
+                    )
+            );
+        }
+
+        if (condition == null) condition = new Expression.Literal(true);
+        body = new Statement.While(condition, body);
+        
+        if (init != null) body = new Statement.Block(Arrays.asList(init, body));
+
+        return body;
+
     }
 
     private Statement whileStatement() {
@@ -74,7 +113,7 @@ class Parser {
         Expression condition = expression();
         consume(RIGHT_PAREN, "Expect ')' after condition.");
         Statement body = statement();
-        
+
         return new Statement.While(condition, body);
     }
 
@@ -91,6 +130,7 @@ class Parser {
     }
 
 
+    /// A block is a separate {@link Environment} with its own scope. It is usually enclosed in braces.
     private List<Statement> block() {
         List<Statement> statements = new ArrayList<>();
 
