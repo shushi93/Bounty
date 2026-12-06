@@ -106,7 +106,8 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
                 if (left instanceof Double && right instanceof String) yield ((String) right).repeat((int) left);
 
-                if (left instanceof String && right instanceof Double) yield ((String) left).repeat((int) right);
+                if (left instanceof String && right instanceof Double)
+                    yield ((String) left).repeat(((Double) right).intValue());
 
                 throw new RuntimeError("Operands must be two numbers or a number & string", expression.operator);
             }
