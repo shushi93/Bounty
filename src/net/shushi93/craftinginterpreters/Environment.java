@@ -8,6 +8,7 @@ class Environment {
     final Environment enclosing;
     /// Stores variable <~> value bindings>
     private final Map<String, Object> values = new HashMap<>();
+
     Environment() {
         this.enclosing = null;
     }
@@ -22,11 +23,17 @@ class Environment {
 
     Object get(Token name) {
         String v = name.lexeme();
-        Object g = values.get(v);
 
-        if (!values.containsKey(v)) throw new RuntimeError("Undefined variable '" + v + "'.", name);
-        else if (g == NULL.class) throw new RuntimeError("Uninitialised variable '" + v + "'.", name);
-        else return g;
+        if (values.containsKey(v)) {
+            Object value = values.get(v);
+            if (value == NULL.class) throw new RuntimeError("Uninitialised variable '" + v + "'.", name);
+            return value;
+        }
+
+        if (enclosing != null) {
+            return enclosing.get(name);
+        }
+        throw new RuntimeError("Undefined variable '" + v + "'.", name);
     }
 
     void assign(Token name, Object value) {
@@ -44,5 +51,5 @@ class Environment {
     }
 
     /// Sentinel class to allow differentiating between uninitialised and null values
-    static class NULL {}
+    static final class NULL {}
 }
