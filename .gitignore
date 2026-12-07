@@ -56,3 +56,5 @@ dkms.conf
 /out/
 /.idea/
 /src/net/shushi93/craftinginterpreters/code/
+
+doubly_linked_list.c
