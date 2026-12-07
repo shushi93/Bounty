@@ -16,6 +16,15 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         }
     }
 
+    void interpret(Expression e) {
+        try {
+            Object value = evaluate(e);
+            System.out.println(stringify(value));
+        } catch (RuntimeError ex) {
+            Lox.runtimeError(ex);
+        }
+    }
+
     private void execute(Statement s) {
         s.accept(this);
     }
@@ -73,7 +82,6 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         Object right = evaluate(expression.right);
 
         return switch (expression.operator.type()) {
-            //TODO allow operators on mixed types
             case MINUS -> {
                 if (left instanceof Double && right instanceof Double) yield (double) left - (double) right;
 

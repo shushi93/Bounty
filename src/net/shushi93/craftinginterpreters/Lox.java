@@ -76,10 +76,21 @@ public class Lox {
             String line = reader.readLine();
             if (line == null || line.equals("exit")) break; //ends REPL
             try {
+                Scanner scanner = new Scanner(line);
+                List<Token> tokens = scanner.scanTokens();
+
+                Parser p = new Parser(tokens);
+                Expression e = p.parseExpression();
+
+                interpreter.interpret(e);
+
+
+            } catch (NullPointerException _) {
+                hadError = false;
                 run(line);
-            } catch (Exception _) {
+            } finally {
+                hadError = false; // reset flag so REPL doesn't terminate on error
             }
-            hadError = false; // reset flag so REPL doesn't terminate on error
         }
     }
 

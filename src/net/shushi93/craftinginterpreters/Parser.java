@@ -20,6 +20,7 @@ import static net.shushi93.craftinginterpreters.TokenType.*;
  */
 class Parser {
     private final List<Token> tokens;
+    boolean repl = false;
     /// Index of the **next** token to be parsed.
     private int current = 0;
 
@@ -35,6 +36,15 @@ class Parser {
         }
 
         return statements;
+    }
+
+    Expression parseExpression() {
+        repl = true;
+        try {
+            return expression();
+        } catch (ParseError e) {
+            return null;
+        }
     }
 
     private Statement declaration() {
@@ -101,7 +111,7 @@ class Parser {
 
         if (condition == null) condition = new Expression.Literal(true);
         body = new Statement.While(condition, body);
-        
+
         if (init != null) body = new Statement.Block(Arrays.asList(init, body));
 
         return body;
@@ -350,7 +360,7 @@ class Parser {
     }
 
     private ParseError error(Token token, String message) {
-        Lox.error(token, message);
+        if (!this.repl) Lox.error(token, message);
         return new ParseError();
     }
 
