@@ -169,6 +169,13 @@ class Parser {
         return assignment();
     }
 
+    /**
+     * Parses an assignment expression.
+     * {@link #error(Token, String)} is not thrown as the {@link Parser} does not need to enter panic mode for
+     * assignment expressions.
+     *
+     * @return The parsed assignment expression.
+     */
     private Expression assignment() {
         Expression e = ternary();
 
@@ -181,6 +188,7 @@ class Parser {
                 return new Expression.Assign(name, value);
             }
 
+            //noinspection ThrowableNotThrown
             error(equals, "Invalid assignment target.");
         }
 
@@ -275,6 +283,7 @@ class Parser {
         return e;
     }
 
+    /// ! or -
     private Expression unary() {
         if (match(BANG, MINUS)) {
             Token operator = previous();
@@ -285,6 +294,10 @@ class Parser {
         return primary();
     }
 
+    /**
+     * @return The parsed primary expression.
+     * @throws RuntimeError {@link #error(Token, String)} if no expression is found.
+     */
     private Expression primary() {
         if (match(FALSE)) return new Expression.Literal(false);
         if (match(TRUE)) return new Expression.Literal(true);
@@ -314,6 +327,8 @@ class Parser {
      * Consumes token if true.
      *
      * @param types vararg of {@link TokenType} to check the current token against.
+     * @return true if the current token has any of the given types, false otherwise.
+     * @see #check(TokenType)
      */
     private boolean match(TokenType... types) {
         for (TokenType type : types) {
@@ -326,10 +341,14 @@ class Parser {
     }
 
     /**
-     * Similar to match, except this method throws an error if the token is not of the given type.
+     * Similar to {@link #match(TokenType...)}, except this method throws an error if the token is not of the given
+     * type.
      *
      * @param t The token type to check against
      * @param m The error message to throw if the token is not of the given type
+     * @return The current token if it is of the given type
+     * @throws RuntimeError if the token is not of the given type
+     * @see #match(TokenType...)
      */
     private Token consume(TokenType t, String m) {
         if (check(t)) return advance();

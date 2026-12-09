@@ -17,10 +17,14 @@ class Environment {
         this.enclosing = enclosing;
     }
 
+    /// Defines a variable in current environment by adding to a Map
     void define(String name, Object value) {
         values.put(name, value);
     }
 
+    /// Checks if the variable exists in current environment (local scope).
+    /// If it does, it checks whether it as initialised, and returns an error if not.
+    /// Else, it recursively checks the enclosing environment (outer scope) for the variable.
     Object get(Token name) {
         String v = name.lexeme();
 

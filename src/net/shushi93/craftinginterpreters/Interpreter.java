@@ -1,11 +1,14 @@
 package net.shushi93.craftinginterpreters;
 
+import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 
 class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
     private Environment environment = new Environment();
 
-    /// Interprets the expression and prints the result to the console
+    /// Interprets a list of statements by {@link #execute(Statement)}-ing them and catching any {@link RuntimeError}s
+    /// thrown during execution.
     void interpret(List<Statement> statements) {
         try {
             for (Statement statement : statements) {
@@ -16,6 +19,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         }
     }
 
+    /// Interprets the expression and prints the result to the console
     void interpret(Expression e) {
         try {
             Object value = evaluate(e);
@@ -25,6 +29,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         }
     }
 
+    /// Uses Visitor Pattern to select the correct visit method for the given statement and execute it.
     private void execute(Statement s) {
         s.accept(this);
     }
@@ -53,7 +58,8 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     /**
      * Evaluates and returns the result of a binary expression.
-     * '-' & '+' allow mixed type operations.
+     * {@code +}, {@code -} & {@code ×} allow mixed type operations.
+     *
      * <p>
      * '+':
      * <blockquote>
@@ -61,6 +67,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
      * string + number = string concatenation <br>
      * number + number = addition <br>
      * </blockquote>
+     *
      * <p>
      * '-':
      * <blockquote>
@@ -69,6 +76,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
      * string - number = number, where the string is converted to the sum of its characters' ASCII values <br>
      * number - number = subtraction <br>
      * </blockquote>
+     *
      * <p>
      * '*':
      * <blockquote>
@@ -201,19 +209,32 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         else return evaluate(expression.elseBranch);
     }
 
-    /// Checks if a unary operand is of type {@link Double}
+    /**
+     * Checks if a unary operand is of type {@link Double}
+     *
+     * @param operand  the unary operand, which is a number of type {@link Double}
+     * @param operator the unary operator, which is either {@code -} or {@code !}
+     * @throws RuntimeError if the operand is not of type {@link Double}
+     */
     private void checkNumberOperand(Token operator, Object operand) {
         if (operand instanceof Double) return;
         throw new RuntimeError("Operand must be a number.", operator);
     }
 
-    /// Checks if both binary operands are of type {@link Double}
+    /**
+     * Checks if both binary operands are of type {@link Double}
+     *
+     * @throws RuntimeError if either operand is not of type {@link Double}
+     */
     private void checkNumberOperands(Token operator, Object left, Object right) {
         if (left instanceof Double && right instanceof Double) return;
         throw new RuntimeError("Operands must be numbers.", operator);
     }
 
-    /// false and nil are falsey, everything else is truthy
+    /**
+     * @param object The object to check for truthiness
+     * @return true for all values except {@code null} and {@code false}
+     */
     private boolean isTruthy(Object object) {
         if (object == null) return false;
         if (object instanceof Boolean) return (boolean) object;
@@ -241,8 +262,14 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     }
 
-    /// @return Equality of two {@code @Nullable} objects
-    private Boolean isEqual(Object a, Object b) {
+    /**
+     * If both objects are null, they are equal.
+     * If one is null, they are not equal.
+     * Else, they are equal if their values are equal.
+     *
+     * @return Equality of two {@code @Nullable} objects
+     */
+    private Boolean isEqual(@Nullable Object a, @Nullable Object b) {
         if (a == null && b == null) return true;
         if (a == null) return false;
 
