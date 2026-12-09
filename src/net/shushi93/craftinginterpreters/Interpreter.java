@@ -5,7 +5,27 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 
 class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void> {
-    private Environment environment = new Environment();
+    final Environment globals = new Environment();
+    private Environment environment = globals;
+
+    Interpreter() {
+        globals.define("clock", new LoxCallable() {
+            @Override
+            public int arity() {
+                return 0;
+            }
+
+            @Override
+            public Object call(Interpreter interpreter, List<Object> arguments) {
+                return (double) System.currentTimeMillis() / 1000.0;
+            }
+
+            @Override
+            public String toString() {
+                return "<native fn>";
+            }
+        });
+    }
 
     /// Interprets a list of statements by {@link #execute(Statement)}-ing them and catching any {@link RuntimeError}s
     /// thrown during execution.
@@ -161,6 +181,21 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     }
 
     @Override
+    public Object visitCallExpression(Expression.Call expression) {
+        Object callee = evaluate(expression.callee);
+
+        List<Object> arguments = expression.arguments.stream().map(this::evaluate).toList();
+
+        if (!(callee instanceof LoxCallable function))
+            throw new RuntimeError("Can only call functions and classes.", expression.paren);
+
+        if (arguments.size() != function.arity())
+            throw new RuntimeError("Expected " + function.arity() + " arguments but got " + arguments.size() + ".", expression.paren);
+
+        return function.call(this, arguments);
+    }
+
+    @Override
     public Object visitGroupingExpression(Expression.Grouping expression) {
         return evaluate(expression.expression);
     }
@@ -311,6 +346,13 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     }
 
     @Override
+    public Void visitFunctionStatement(Statement.Function statement) {
+        LoxFunction f = new LoxFunction(statement);
+        environment.define(statement.name.lexeme(), f);
+        return null;
+    }
+
+    @Override
     public Void visitIfStatement(Statement.If statement) {
         if (isTruthy(evaluate(statement.condition))) execute(statement.thenBranch);
         else if (statement.elseBranch != null) execute(statement.elseBranch);
@@ -326,7 +368,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         return null;
     }
 
-    private void executeBlock(List<Statement> statements, Environment environment) {
+    void executeBlock(List<Statement> statements, Environment environment) {
         Environment previous = this.environment;
 
         try {

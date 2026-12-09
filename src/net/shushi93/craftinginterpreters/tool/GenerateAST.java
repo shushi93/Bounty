@@ -22,6 +22,7 @@ public class GenerateAST {
         defineAst(outputDir, "Expression", Arrays.asList(
                 "Assign : Token name, Expression value",
                 "Binary : Expression left, Expression right, Token operator",
+                "Call : Expression callee, Token paren, List<Expression> arguments",
                 "Grouping : Expression expression",
                 "Literal : Object value",
                 "Unary : Expression right, Token operator",
@@ -35,6 +36,7 @@ public class GenerateAST {
                 "Print : Expression expression",
                 "Var : Token name, Expression initializer",
                 "Block : List<Statement> statements",
+                "Function : Token name, List<Token> params, List<Statement> body",
                 "If : Expression condition, Statement thenBranch, Statement elseBranch",
                 "While : Expression condition, Statement body"
         ));
@@ -119,7 +121,7 @@ public class GenerateAST {
 
         writer.println();
         writer.println("    @Override");
-        writer.println("    <R> R accept(Visitor<R> visitor) {"); // Overriden accept method for the visitor pattern
+        writer.println("    <R> R accept(Visitor<R> visitor) {"); // Overridden accept method for the visitor pattern
         writer.println("      return visitor.visit" + className + baseName + "(this);");
         writer.println("    }");
 

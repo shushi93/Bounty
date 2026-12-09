@@ -50,12 +50,32 @@ class Parser {
     private Statement declaration() {
         try {
             if (match(VAR)) return varDeclaration();
+            if (match(FUN)) return function("function");
 
             return statement();
         } catch (ParseError e) {
             synchronize();
             return null;
         }
+    }
+
+    private Statement.Function function(String kind) {
+        Token name = consume(IDENTIFIER, "Expect " + kind + " name.");
+        consume(LEFT_PAREN, "Expect '(' after " + kind + " name.");
+        List<Token> params = new ArrayList<>();
+        if (!check(RIGHT_PAREN)) {
+            do {
+                if (params.size() >= 255) {
+                    //noinspection ThrowableNotThrown
+                    error(peek(), "Can't have more than 255 parameters.");
+                }
+                params.add(consume(IDENTIFIER, "Expect parameter name."));
+            } while (match(COMMA));
+        }
+        consume(RIGHT_PAREN, "Expect ')' after parameters.");
+        consume(LEFT_BRACE, "Expect '{' before " + kind + " body.");
+        List<Statement> body = block();
+        return new Statement.Function(name, params, body);
     }
 
     private Statement varDeclaration() {
@@ -115,6 +135,8 @@ class Parser {
         if (init != null) body = new Statement.Block(Arrays.asList(init, body));
 
         return body;
+
+        //TODO Add support for break and continue statements (Challenge 9.3)
 
     }
 
@@ -229,10 +251,10 @@ class Parser {
         return e;
     }
 
-    // TODO Add support for comma & ternary expressions (Challenge 6.1 & 6.2)
+    // TODO Add support for comma expressions (Challenge 6.1 & 6.2)
 
     private Expression equality() {
-        Expression e = comparison(); // matches first comparison nonterminal
+        Expression e = comparison(); // matches first comparison non-terminal
 
         while (match(BANG_EQUAL, EQUAL_EQUAL)) {
             Token operator = previous();
@@ -291,7 +313,37 @@ class Parser {
             return new Expression.Unary(right, operator);
         }
 
-        return primary();
+        return call();
+    }
+
+    private Expression call() {
+        Expression e = primary();
+
+        while (true) {
+            if (match(LEFT_PAREN)) e = finishCall(e);
+            else break;
+        }
+
+        return e;
+    }
+
+    /// get function call parameters
+    private Expression finishCall(Expression e) {
+        List<Expression> args = new ArrayList<>();
+        if (!check(RIGHT_PAREN)) {
+            do {
+                if (args.size() >= 255) {
+                    //noinspection ThrowableNotThrown
+                    error(peek(), "Can't have more than 255 arguments.");
+                }
+                args.add(expression());
+            }
+            while (match(COMMA));
+        }
+
+        Token paren = consume(RIGHT_PAREN, "Expect ')' after arguments.");
+
+        return new Expression.Call(e, paren, args);
     }
 
     /**

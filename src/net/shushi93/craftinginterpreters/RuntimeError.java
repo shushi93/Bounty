@@ -12,7 +12,7 @@ public class RuntimeError extends RuntimeException {
      *                later retrieval by the {@link #getMessage()} method.
      * @param token   the token that caused the error. Used to alert the user where to fix their code.
      */
-    public RuntimeError(String message, Token token) {
+    RuntimeError(String message, Token token) {
         super(message);
         this.token = token;
     }

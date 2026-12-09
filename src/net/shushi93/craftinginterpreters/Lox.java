@@ -19,7 +19,7 @@ public class Lox {
     /**
      * jlox command accepts a single argument, throwing an error if more than one is provided. <br>
      * Runs the REPL if no arguments are provided <br>
-     * Runs the provideed file if an argument is provided.
+     * Runs the provided file if an argument is provided.
      *
      * @param args The file to run, runs REPL if empty.
      */
@@ -112,7 +112,7 @@ public class Lox {
                 System.out.println(t);
             }
 
-            System.out.println(new ASTPrinter().print(statements));
+            System.out.println("AST: " + new ASTPrinter().print(statements));
         }
 
         if (hadError) return;
@@ -152,7 +152,7 @@ public class Lox {
         }
     }
 
-    /// Indicate to the user that a runtime error occuredd
+    /// Indicate to the user that a runtime error occurred
     static void runtimeError(RuntimeError e) {
         System.err.println(
                 e.getMessage() + "\n"
