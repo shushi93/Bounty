@@ -121,7 +121,7 @@ class Scanner {
                 } else if (match('*')) { /* Multi-line comment */
                     int level = 1; // nesting level of comments
                     char p; // previous character
-                    
+
                     while (true) {
 
                         while (peek() != '*' && peek() != '/' && !isAtEnd()) {
@@ -154,6 +154,12 @@ class Scanner {
                 break;
             case '"':
                 string();
+                break;
+            case '?':
+                addToken(QUESTION_MARK);
+                break;
+            case ':':
+                addToken(COLON);
                 break;
             default:
                 if (isDigit(c)) {

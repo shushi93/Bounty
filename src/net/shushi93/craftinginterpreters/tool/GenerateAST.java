@@ -26,7 +26,8 @@ public class GenerateAST {
                 "Literal : Object value",
                 "Unary : Expression right, Token operator",
                 "Variable : Token name",
-                "Logical : Expression left, Token operator, Expression right"
+                "Logical : Expression left, Token operator, Expression right",
+                "Ternary : Expression condition, Expression thenBranch, Expression elseBranch"
         ));
 
         defineAst(outputDir, "Statement", Arrays.asList(

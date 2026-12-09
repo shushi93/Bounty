@@ -3,104 +3,88 @@ package net.shushi93.craftinginterpreters;
 import java.util.List;
 
 abstract class Statement {
-    abstract <R> R accept(Visitor<R> visitor);
-
-    interface Visitor<R> {
-        R visitExprStatement(Expr statement);
-
-        R visitPrintStatement(Print statement);
-
-        R visitVarStatement(Var statement);
-
-        R visitBlockStatement(Block statement);
-
-        R visitIfStatement(If statement);
-
-        R visitWhileStatement(While statement);
+  interface Visitor<R> {
+    R visitExprStatement(Expr statement);
+    R visitPrintStatement(Print statement);
+    R visitVarStatement(Var statement);
+    R visitBlockStatement(Block statement);
+    R visitIfStatement(If statement);
+    R visitWhileStatement(While statement);
+  }
+  static class Expr extends Statement {
+    Expr(Expression expression) {
+      this.expression = expression;
     }
 
-    static class Expr extends Statement {
-        final Expression expression;
-
-        Expr(Expression expression) {
-            this.expression = expression;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitExprStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitExprStatement(this);
+    }
+    final Expression expression;
+  }
+  static class Print extends Statement {
+    Print(Expression expression) {
+      this.expression = expression;
     }
 
-    static class Print extends Statement {
-        final Expression expression;
-
-        Print(Expression expression) {
-            this.expression = expression;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitPrintStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitPrintStatement(this);
+    }
+    final Expression expression;
+  }
+  static class Var extends Statement {
+    Var(Token name, Expression initializer) {
+      this.name = name;
+      this.initializer = initializer;
     }
 
-    static class Var extends Statement {
-        final Token name;
-        final Expression initializer;
-
-        Var(Token name, Expression initializer) {
-            this.name = name;
-            this.initializer = initializer;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitVarStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitVarStatement(this);
+    }
+    final Token name;
+    final Expression initializer;
+  }
+  static class Block extends Statement {
+    Block(List<Statement> statements) {
+      this.statements = statements;
     }
 
-    static class Block extends Statement {
-        final List<Statement> statements;
-
-        Block(List<Statement> statements) {
-            this.statements = statements;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitBlockStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitBlockStatement(this);
+    }
+    final List<Statement> statements;
+  }
+  static class If extends Statement {
+    If(Expression condition, Statement thenBranch, Statement elseBranch) {
+      this.condition = condition;
+      this.thenBranch = thenBranch;
+      this.elseBranch = elseBranch;
     }
 
-    static class If extends Statement {
-        final Expression condition;
-        final Statement thenBranch;
-        final Statement elseBranch;
-        If(Expression condition, Statement thenBranch, Statement elseBranch) {
-            this.condition = condition;
-            this.thenBranch = thenBranch;
-            this.elseBranch = elseBranch;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitIfStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitIfStatement(this);
+    }
+    final Expression condition;
+    final Statement thenBranch;
+    final Statement elseBranch;
+  }
+  static class While extends Statement {
+    While(Expression condition, Statement body) {
+      this.condition = condition;
+      this.body = body;
     }
 
-    static class While extends Statement {
-        final Expression condition;
-        final Statement body;
-
-        While(Expression condition, Statement body) {
-            this.condition = condition;
-            this.body = body;
-        }
-
-        @Override
-        <R> R accept(Visitor<R> visitor) {
-            return visitor.visitWhileStatement(this);
-        }
+    @Override
+    <R> R accept(Visitor<R> visitor) {
+      return visitor.visitWhileStatement(this);
     }
+    final Expression condition;
+    final Statement body;
+  }
+
+  abstract <R> R accept(Visitor<R> visitor);
 }

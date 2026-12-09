@@ -195,6 +195,12 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
         return evaluate(expression.right);
     }
 
+    @Override
+    public Object visitTernaryExpression(Expression.Ternary expression) {
+        if (isTruthy(evaluate(expression.condition))) return evaluate(expression.thenBranch);
+        else return evaluate(expression.elseBranch);
+    }
+
     /// Checks if a unary operand is of type {@link Double}
     private void checkNumberOperand(Token operator, Object operand) {
         if (operand instanceof Double) return;
@@ -279,11 +285,9 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     @Override
     public Void visitIfStatement(Statement.If statement) {
-        if (isTruthy(evaluate(statement.condition))) {
-            execute(statement.thenBranch);
-        } else if (statement.elseBranch != null) {
-            execute(statement.elseBranch);
-        }
+        if (isTruthy(evaluate(statement.condition))) execute(statement.thenBranch);
+        else if (statement.elseBranch != null) execute(statement.elseBranch);
+
         return null;
     }
 

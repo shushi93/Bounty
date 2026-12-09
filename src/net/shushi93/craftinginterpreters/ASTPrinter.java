@@ -73,6 +73,11 @@ class ASTPrinter implements Expression.Visitor<String>, Statement.Visitor<String
         return "";
     }
 
+    @Override
+    public String visitTernaryExpression(Expression.Ternary expression) {
+        return "";
+    }
+
     /**
      * Parenthesizes the expression in a Lisp-like format <br>
      * Prints entire tree using recursion

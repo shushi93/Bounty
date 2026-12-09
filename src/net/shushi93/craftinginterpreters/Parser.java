@@ -170,7 +170,7 @@ class Parser {
     }
 
     private Expression assignment() {
-        Expression e = or();
+        Expression e = ternary();
 
         if (match(EQUAL)) {
             Token equals = previous();
@@ -184,6 +184,18 @@ class Parser {
             error(equals, "Invalid assignment target.");
         }
 
+        return e;
+    }
+
+    private Expression ternary() {
+        Expression e = or();
+
+        if (match(QUESTION_MARK)) {
+            Expression thenBranch = expression();
+            consume(COLON, "Expect ':' after then branch of ternary expression.");
+            Expression elseBranch = ternary();
+            return new Expression.Ternary(e, thenBranch, elseBranch);
+        }
         return e;
     }
 
