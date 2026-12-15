@@ -10,6 +10,8 @@ abstract class Statement {
 
         R visitPrintStatement(Print statement);
 
+        R visitReturnStatement(Return statement);
+
         R visitVarStatement(Var statement);
 
         R visitBlockStatement(Block statement);
@@ -44,6 +46,21 @@ abstract class Statement {
         @Override
         <R> R accept(Visitor<R> visitor) {
             return visitor.visitPrintStatement(this);
+        }
+    }
+
+    static class Return extends Statement {
+        final Token keyword;
+        final Expression value;
+
+        Return(Token keyword, Expression value) {
+            this.keyword = keyword;
+            this.value = value;
+        }
+
+        @Override
+        <R> R accept(Visitor<R> visitor) {
+            return visitor.visitReturnStatement(this);
         }
     }
 

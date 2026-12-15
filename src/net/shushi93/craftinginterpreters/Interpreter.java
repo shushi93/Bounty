@@ -329,6 +329,13 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     }
 
     @Override
+    public Void visitReturnStatement(Statement.Return statement) {
+        Object value = null;
+        if (statement.value != null) value = evaluate(statement.value);
+        throw new Return(value);
+    }
+
+    @Override
     public Void visitVarStatement(Statement.Var statement) {
         Object value = Environment.NULL.class;
         if (statement.initializer != null) {
@@ -347,7 +354,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
 
     @Override
     public Void visitFunctionStatement(Statement.Function statement) {
-        LoxFunction f = new LoxFunction(statement);
+        LoxFunction f = new LoxFunction(statement, environment);
         environment.define(statement.name.lexeme(), f);
         return null;
     }
