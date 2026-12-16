@@ -1,7 +1,9 @@
-package net.shushi93.craftinginterpreters;
+package net.shushi93.craftinginterpreters.exceptions;
+
+import net.shushi93.craftinginterpreters.Token;
 
 public class RuntimeError extends RuntimeException {
-    final Token token;
+    public final Token token;
 
     /**
      * Constructs a new runtime exception with the specified detail message.
@@ -12,7 +14,7 @@ public class RuntimeError extends RuntimeException {
      *                later retrieval by the {@link #getMessage()} method.
      * @param token   the token that caused the error. Used to alert the user where to fix their code.
      */
-    RuntimeError(String message, Token token) {
+    public RuntimeError(String message, Token token) {
         super(message);
         this.token = token;
     }

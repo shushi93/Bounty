@@ -1,9 +1,9 @@
-package net.shushi93.craftinginterpreters;
+package net.shushi93.craftinginterpreters.exceptions;
 
 import org.jetbrains.annotations.Nullable;
 
 public class Return extends RuntimeException {
-    final Object value;
+    public final Object value;
 
     /**
      * Constructs a new runtime exception with the specified detail
@@ -15,7 +15,7 @@ public class Return extends RuntimeException {
      *
      * @since 1.7
      */
-    Return(@Nullable Object value) {
+    public Return(@Nullable Object value) {
         super(null, null, false, false);
         this.value = value;
     }

@@ -6,7 +6,7 @@ import org.jetbrains.annotations.NotNull;
  * <blockquote>A lexical token is a string with an assigned and thus identified meaning</blockquote>
  * <a href="https://en.wikipedia.org/wiki/Lexical_analysis#Token">Wikipedia | Lexical_analysis#Token</a>
  */
-record Token(TokenType type, String lexeme, Object literal, int line) {
+public record Token(TokenType type, String lexeme, Object literal, int line) {
 
     /**
      * e.g.
@@ -17,7 +17,7 @@ record Token(TokenType type, String lexeme, Object literal, int line) {
      * NUMBER 0 0.0 <br>
      * EOF  null <br>
      * </blockquote>
-     * for "int i = 0"
+     * for: <br> "int i = 0"
      */
     @Override
     public @NotNull String toString() {
