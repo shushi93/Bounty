@@ -1,5 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
+import net.shushi93.craftinginterpreters.exceptions.RuntimeError;
+
 import java.util.HashMap;
 import java.util.Map;
 

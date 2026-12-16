@@ -1,5 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
+import net.shushi93.craftinginterpreters.exceptions.RuntimeError;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -97,9 +99,17 @@ class Parser {
         if (match(PRINT)) return printStatement();
         if (match(RETURN)) return returnStatement();
         if (match(WHILE)) return whileStatement();
+        if (match(BREAK)) return breakStatement();
         if (match(LEFT_BRACE)) return new Statement.Block(block());
 
         return expressionStatement();
+    }
+
+    private Statement breakStatement() {
+        Token keyword = previous();
+        consume(SEMICOLON, "Expect ';' after break.");
+
+        return new Statement.Break(keyword);
     }
 
     private Statement returnStatement() {
@@ -148,7 +158,7 @@ class Parser {
 
         return body;
 
-        //TODO Add support for break and continue statements (Challenge 9.3)
+        //TODO Add support for continue statements (Challenge 9.3)
 
     }
 

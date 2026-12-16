@@ -47,6 +47,11 @@ class ASTPrinter implements Expression.Visitor<String>, Statement.Visitor<String
     }
 
     @Override
+    public String visitCallExpression(Expression.Call expression) {
+        return "";
+    }
+
+    @Override
     public String visitGroupingExpression(Expression.Grouping expression) {
         return parenthesize("group", expression.expression);
     }
@@ -111,6 +116,11 @@ class ASTPrinter implements Expression.Visitor<String>, Statement.Visitor<String
     }
 
     @Override
+    public String visitReturnStatement(Statement.Return statement) {
+        return "";
+    }
+
+    @Override
     public String visitVarStatement(Statement.Var statement) {
         return "";
     }
@@ -121,12 +131,22 @@ class ASTPrinter implements Expression.Visitor<String>, Statement.Visitor<String
     }
 
     @Override
+    public String visitFunctionStatement(Statement.Function statement) {
+        return "";
+    }
+
+    @Override
     public String visitIfStatement(Statement.If statement) {
         return "";
     }
 
     @Override
     public String visitWhileStatement(Statement.While statement) {
+        return "";
+    }
+
+    @Override
+    public String visitBreakStatement(Statement.Break statement) {
         return "";
     }
 

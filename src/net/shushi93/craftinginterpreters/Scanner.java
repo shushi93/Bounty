@@ -1,7 +1,6 @@
 package net.shushi93.craftinginterpreters;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -9,25 +8,25 @@ import static java.util.Map.entry;
 import static net.shushi93.craftinginterpreters.TokenType.*;
 
 class Scanner {
-    private static final Map<String, TokenType> keywords = new HashMap<>(
-            Map.ofEntries(
-                    entry("and", AND),
-                    entry("class", CLASS),
-                    entry("else", ELSE),
-                    entry("false", FALSE),
-                    entry("for", FOR),
-                    entry("fun", FUN),
-                    entry("if", IF),
-                    entry("nil", NIL),
-                    entry("or", OR),
-                    entry("print", PRINT),
-                    entry("return", RETURN),
-                    entry("super", SUPER),
-                    entry("this", THIS),
-                    entry("true", TRUE),
-                    entry("var", VAR),
-                    entry("while", WHILE)
-            )
+    private static final Map<String, TokenType> keywords = Map.ofEntries(
+            entry("and", AND),
+            entry("class", CLASS),
+            entry("else", ELSE),
+            entry("false", FALSE),
+            entry("for", FOR),
+            entry("fun", FUN),
+            entry("if", IF),
+            entry("nil", NIL),
+            entry("or", OR),
+            entry("print", PRINT),
+            entry("return", RETURN),
+            entry("super", SUPER),
+            entry("this", THIS),
+            entry("true", TRUE),
+            entry("var", VAR),
+            entry("while", WHILE),
+            entry("break", BREAK),
+            entry("continue", CONTINUE)
     );
     private final String src;
     private final List<Token> tokens = new ArrayList<>();
@@ -118,7 +117,8 @@ class Scanner {
                     while (peek() != '\n' && !isAtEnd()) {
                         advance();
                     }
-                } else if (match('*')) { /* Multi-line comment */
+                }
+                else if (match('*')) { /* Multi-line comment */
                     int level = 1; // nesting level of comments
                     char p; // previous character
 
@@ -132,15 +132,18 @@ class Scanner {
                         if (isAtEnd()) {
                             Lox.error(line, "Cannot find end of comment");
                             break;
-                        } else p = advance();
+                        }
+                        else p = advance();
 
                         if (p == '*' && match('/')) { // if there is a '/' after '*', then nesting level decreases by 1, and comment may end
                             level--;
                             if (level == 0) break; // end comment
-                        } else if (p == '/' && match('*')) level++; // nested comment
+                        }
+                        else if (p == '/' && match('*')) level++; // nested comment
 //                        else advance();
                     }
-                } else addToken(SLASH);
+                }
+                else addToken(SLASH);
 
                 break;
             case ' ':
@@ -164,9 +167,11 @@ class Scanner {
             default:
                 if (isDigit(c)) {
                     number();
-                } else if (isAlpha(c)) {
+                }
+                else if (isAlpha(c)) {
                     identifier();
-                } else {
+                }
+                else {
                     Lox.error(line, "Unexpected character.");
                 }
                 break;
@@ -291,6 +296,7 @@ class Scanner {
         String text = src.substring(start, current); // gets the identifier
         TokenType type = keywords.get(text);
         if (type == null) type = IDENTIFIER; // assigns it as a user-defined identifier if it is not a reserved keyword
+
         addToken(type);
     }
 

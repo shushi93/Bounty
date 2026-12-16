@@ -1,5 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
+import net.shushi93.craftinginterpreters.exceptions.RuntimeError;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -33,7 +35,8 @@ public class Lox {
         for (String arg : args) {
             if (arg.equals("-d")) {
                 debug = true;
-            } else {
+            }
+            else {
                 if (fileName != null) {
                     System.err.println("Usage: jlox [script] [debug]");
                     System.exit(64);
@@ -44,7 +47,8 @@ public class Lox {
 
         if (fileName != null) {
             runFile(fileName);
-        } else {
+        }
+        else {
             runPrompt();
         }
     }
@@ -147,7 +151,8 @@ public class Lox {
     static void error(Token t, String m) {
         if (t.type() == EOF) {
             report(t.line(), "at end", m);
-        } else {
+        }
+        else {
             report(t.line(), "at '" + t.lexeme() + "'", m);
         }
     }
