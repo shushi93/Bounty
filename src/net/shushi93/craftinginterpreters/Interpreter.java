@@ -374,7 +374,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
             while (isTruthy(evaluate(statement.condition))) {
                 try {
                     execute(statement.body);
-                } catch (Continue _) {}
+                } catch (Continue _) {if (statement.inc != null) evaluate(statement.inc);}
             }
         } catch (Break _) {}
         return null;

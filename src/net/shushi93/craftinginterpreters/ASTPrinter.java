@@ -150,6 +150,11 @@ class ASTPrinter implements Expression.Visitor<String>, Statement.Visitor<String
         return "";
     }
 
+    @Override
+    public String visitContinueStatement(Statement.Continue statement) {
+        return "";
+    }
+
     private String rpn(String name, Expression... expressions) {
         StringBuilder b = new StringBuilder();
         if (name.equals("group")) return expressions[0].accept(this);

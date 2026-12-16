@@ -160,13 +160,11 @@ class Parser {
         }
 
         if (condition == null) condition = new Expression.Literal(true);
-        body = new Statement.While(condition, body);
+        body = new Statement.While(condition, body, inc);
 
         if (init != null) body = new Statement.Block(Arrays.asList(init, body));
 
         return body;
-
-        //TODO Add support for continue statements (Challenge 9.3)
 
     }
 
@@ -176,7 +174,7 @@ class Parser {
         consume(RIGHT_PAREN, "Expect ')' after condition.");
         Statement body = statement();
 
-        return new Statement.While(condition, body);
+        return new Statement.While(condition, body, null);
     }
 
     private Statement ifStatement() {

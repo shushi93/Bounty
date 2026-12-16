@@ -44,6 +44,7 @@ abstract class Expression {
         final Expression left;
         final Expression right;
         final Token operator;
+
         Binary(Expression left, Expression right, Token operator) {
             this.left = left;
             this.right = right;
@@ -60,6 +61,7 @@ abstract class Expression {
         final Expression callee;
         final Token paren;
         final List<Expression> arguments;
+
         Call(Expression callee, Token paren, List<Expression> arguments) {
             this.callee = callee;
             this.paren = paren;
@@ -130,6 +132,7 @@ abstract class Expression {
         final Expression left;
         final Token operator;
         final Expression right;
+
         Logical(Expression left, Token operator, Expression right) {
             this.left = left;
             this.operator = operator;
@@ -146,6 +149,7 @@ abstract class Expression {
         final Expression condition;
         final Expression thenBranch;
         final Expression elseBranch;
+
         Ternary(Expression condition, Expression thenBranch, Expression elseBranch) {
             this.condition = condition;
             this.thenBranch = thenBranch;
