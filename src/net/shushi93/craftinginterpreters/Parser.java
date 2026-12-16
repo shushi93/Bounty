@@ -100,9 +100,17 @@ class Parser {
         if (match(RETURN)) return returnStatement();
         if (match(WHILE)) return whileStatement();
         if (match(BREAK)) return breakStatement();
+        if (match(CONTINUE)) return continueStatement();
         if (match(LEFT_BRACE)) return new Statement.Block(block());
 
         return expressionStatement();
+    }
+
+    private Statement continueStatement() {
+        Token keyword = previous();
+        consume(SEMICOLON, "Expect ';' after continue.");
+
+        return new Statement.Continue(keyword);
     }
 
     private Statement breakStatement() {

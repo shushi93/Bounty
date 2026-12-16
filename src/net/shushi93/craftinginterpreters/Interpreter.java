@@ -1,6 +1,7 @@
 package net.shushi93.craftinginterpreters;
 
 import net.shushi93.craftinginterpreters.exceptions.Break;
+import net.shushi93.craftinginterpreters.exceptions.Continue;
 import net.shushi93.craftinginterpreters.exceptions.Return;
 import net.shushi93.craftinginterpreters.exceptions.RuntimeError;
 import org.jetbrains.annotations.Nullable;
@@ -374,16 +375,22 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
     public Void visitWhileStatement(Statement.While statement) {
         try {
             while (isTruthy(evaluate(statement.condition))) {
-                execute(statement.body);
+                try {
+                    execute(statement.body);
+                } catch (Continue _) {}
             }
-        } catch (Break _) {
-        }
+        } catch (Break _) {}
         return null;
     }
 
     @Override
     public Void visitBreakStatement(Statement.Break statement) {
         throw new Break();
+    }
+
+    @Override
+    public Void visitContinueStatement(Statement.Continue statement) {
+        throw new Continue();
     }
 
     void executeBlock(List<Statement> statements, Environment environment) {

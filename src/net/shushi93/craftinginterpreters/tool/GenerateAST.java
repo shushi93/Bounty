@@ -40,7 +40,8 @@ public class GenerateAST {
                 "Function : Token name, List<Token> params, List<Statement> body",
                 "If : Expression condition, Statement thenBranch, Statement elseBranch",
                 "While : Expression condition, Statement body",
-                "Break : Token keyword"
+                "Break : Token keyword",
+                "Continue : Token keyword"
         ));
     }
 
