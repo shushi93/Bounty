@@ -275,9 +275,7 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
      * @return true for all values except {@code null} and {@code false}
      */
     private boolean isTruthy(Object object) {
-        if (object == null) return false;
-        if (object instanceof Boolean) return (boolean) object;
-        return true;
+        return isTruthyPlus(object);
     }
 
     /**
@@ -288,7 +286,6 @@ class Interpreter implements Expression.Visitor<Object>, Statement.Visitor<Void>
      *
      * @param object The object to check for truthiness
      */
-    @SuppressWarnings("unused")
     private boolean isTruthyPlus(Object object) {
         return switch (object) {
             case null -> false;
