@@ -397,9 +397,43 @@ class Parser {
             return new Expression.Variable(previous());
         }
 
-        throw error(peek(), "Expect expression");
+        if (match(BANG_EQUAL, EQUAL_EQUAL)) {
+            Token operator = previous();
+            comparison();
+            throw error(operator, "Expected right-hand expression before binary operator.");
+        }
 
-        //todo Add error productions to handle each binary operator appearing without a left-hand operand. (Challenge 6.3)
+        if (match(PLUS)) {
+            Token operator = previous();
+            factor();
+            throw error(operator, "Expected right-hand expression before binary operator.");
+        }
+
+        if (match(STAR, SLASH)) {
+            Token operator = previous();
+            unary();
+            throw error(operator, "Expected right-hand expression before binary operator.");
+        }
+
+        if (match(GREATER, GREATER_EQUAL, LESS, LESS_EQUAL)) {
+            Token operator = previous();
+            term();
+            throw error(operator, "Expected right-hand expression before binary operator.");
+        }
+
+        if (match(OR)) {
+            Token operator = previous();
+            and();
+            throw error(operator, "Expected right-hand expression before binary operator");
+        }
+
+        if (match(AND)) {
+            Token operator = previous();
+            equality();
+            throw error(operator, "Expected right-hand expression before binary operator");
+        }
+
+        throw error(peek(), "Expect expression");
     }
 
     /**
